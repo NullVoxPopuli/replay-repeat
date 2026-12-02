@@ -5,7 +5,7 @@ import { tracked } from "@glimmer/tracking";
 import { service } from "@ember/service";
 
 import { DocumentFileDrop } from "ember-primitives/components/file-drop";
-import { ExternalLink, Shell } from "nvp.ui";
+import { ExternalLink, Shell, StickyFooter } from "nvp.ui";
 import { ThemeToggle } from "nvp.ui/theme-toggle";
 
 import { Replay } from "#components/replay.gts";
@@ -89,32 +89,51 @@ export default class Application extends Component {
         {{/if}}
       </DocumentFileDrop>
 
-      <div class="layout">
-        <header class="layout__header">
-          <h1>replay, repeat</h1>
-          <div class="layout__header-end">
-            <ExternalLink href="https://github.com/NullVoxPopuli/replay-repeat" data-test-github>
-              GitHub
-            </ExternalLink>
-            <ThemeToggle />
+      <StickyFooter class="layout__footer">
+        <:content>
+          <div class="layout">
+            <header class="layout__header">
+              <h1>replay, repeat</h1>
+              <div class="layout__header-end">
+                <ThemeToggle />
+              </div>
+            </header>
+
+            <main>
+              <SourcePicker @onSource={{this.load}} />
+
+              {{#if this.dropError}}
+                <p class="replay__error" role="alert" data-test-drop-error>{{this.dropError}}</p>
+              {{/if}}
+
+              {{! A new key starts a new replay, with a fresh undo history. }}
+              {{#each this.sources key="key" as |item|}}
+                <Replay @source={{item.source}} />
+              {{else}}
+                <Welcome />
+              {{/each}}
+            </main>
           </div>
-        </header>
-
-        <main>
-          <SourcePicker @onSource={{this.load}} />
-
-          {{#if this.dropError}}
-            <p class="replay__error" role="alert" data-test-drop-error>{{this.dropError}}</p>
-          {{/if}}
-
-          {{! A new key starts a new replay, with a fresh undo history. }}
-          {{#each this.sources key="key" as |item|}}
-            <Replay @source={{item.source}} />
-          {{else}}
-            <Welcome />
-          {{/each}}
-        </main>
-      </div>
+        </:content>
+        <:left>
+          <span>Made by
+            <a href="https://nullvoxpopuli.com" data-test-author>NullVoxPopuli</a></span>
+        </:left>
+        <:right>
+          <ExternalLink href="https://github.com/NullVoxPopuli/replay-repeat" data-test-github>
+            Source on GitHub
+          </ExternalLink>
+          <ExternalLink href="https://github.com/sponsors/NullVoxPopuli" data-test-sponsor>
+            Sponsor
+          </ExternalLink>
+          <ExternalLink href="https://ko-fi.com/nullvoxpopuli" data-test-ko-fi>
+            Ko-fi
+          </ExternalLink>
+          <ExternalLink href="https://nullvoxpopuli.com/page/links" data-test-links>
+            More links
+          </ExternalLink>
+        </:right>
+      </StickyFooter>
     </Shell>
   </template>
 }
